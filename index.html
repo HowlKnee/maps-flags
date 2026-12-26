@@ -85,7 +85,8 @@ button { font: inherit; font-weight: 700; color: inherit; border: 0; background:
 .onde { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; font-weight: 700; }
 .onde label { display: grid; gap: 4px; min-width: 0; }
 .onde select { width: 100%; }
-#regiao-resumo { grid-column: 1 / -1; color: var(--suave); font-weight: 500; }
+#botao-recordes { padding: 5px 14px; justify-self: end; }
+#regiao-resumo { align-self: center; line-height: 1.2; color: var(--suave); font-weight: 500; }
 .modo { border-top: 2px solid var(--linha); padding-top: clamp(8px, 1.6vh, 16px); display: grid; gap: 8px; }
 .modo h2 { font-size: 30px; }
 .modo p { color: var(--suave); }
@@ -97,7 +98,7 @@ button { font: inherit; font-weight: 700; color: inherit; border: 0; background:
 .modo .recorde { font-size: 16px; }
 .modo .recorde:empty { display: none; }
 #treino { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-:is(#treino, .onde) select { min-width: 0; height: 45px; padding: 0 8px; font: inherit; color: var(--tinta); background: var(--papel); border: 0; border-radius: 6px; }
+:is(#treino, .onde, .filtros) select { min-width: 0; height: 45px; padding: 0 8px; font: inherit; color: var(--tinta); background: var(--papel); border: 0; border-radius: 6px; }
 #continuar-treino { justify-self: start; }
 .opcoes { margin: auto 0 0 -10px; display: flex; gap: 4px; }
 
@@ -202,6 +203,27 @@ dialog p { color: var(--suave); }
 dialog .acoes { margin-top: 24px; }
 .atalhos { margin-top: 22px; font-size: 16px; }
 kbd { font: inherit; font-weight: 700; color: var(--papel); }
+/* Placar */
+#titulo-resultado:focus { outline: none; }
+#bloco-placar { margin-top: 18px; }
+#salvar-nome { display: grid; grid-template-columns: 1fr auto; gap: 6px 8px; margin-bottom: 18px; }
+#salvar-nome label { grid-column: 1 / -1; font-weight: 700; color: var(--amarelo); }
+#nome { min-width: 0; height: 45px; padding: 0 14px; font: inherit; font-size: 20px; color: var(--tinta); background: var(--papel); border: 0; border-radius: 6px; }
+#nome::placeholder { color: #5D7489; }
+#titulo-placar { font-size: 18px; font-weight: 700; line-height: 1.25; }
+.placar { width: 100%; margin-top: 6px; border-collapse: collapse; }
+.placar :is(th, td) { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--linha); }
+.placar th { font-size: 16px; font-weight: 500; color: var(--suave); }
+.placar :is(th, td):first-child { width: 40px; padding-left: 4px; text-align: left; }
+.placar :is(th, td):nth-child(2) { text-align: left; }
+.placar td:nth-child(2) { font-weight: 700; }
+.placar .vazio td { color: var(--suave); }
+.placar .atual td { background: var(--amarelo); color: var(--tinta); font-weight: 700; }
+.filtros { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 16px 0 10px; }
+.filtros select:first-child { grid-column: 1 / -1; }
+#recordes-vazio { margin-top: 12px; }
+/* Com o teclado do celular aberto, a janela do nome sobe para a parte visível */
+.nomeando #resultado { margin-top: calc(var(--topo, 0px) + 8px); max-height: calc(var(--altura, 100%) - 16px); }
 #por-continente { margin-top: 20px; display: grid; gap: 8px; }
 #por-continente li { display: grid; grid-template-columns: 150px 1fr 62px; align-items: center; gap: 10px; }
 #por-continente .trilho { height: 14px; border-radius: 3px; background: var(--tinta-clara); overflow: hidden; }
@@ -333,6 +355,7 @@ kbd { font: inherit; font-weight: 700; color: var(--papel); }
       <label>Onde jogar <select id="regiao"></select></label>
       <label>Dificuldade <select id="nivel"></select></label>
       <p id="regiao-resumo" aria-live="polite"></p>
+      <button type="button" class="secundario" data-acao="recordes" id="botao-recordes">Recordes</button>
     </div>
 
     <section class="modo" data-modo="mapa">
@@ -438,13 +461,41 @@ kbd { font: inherit; font-weight: 700; color: var(--papel); }
   </dialog>
 
   <dialog id="resultado" aria-labelledby="titulo-resultado">
-    <h2 id="titulo-resultado"></h2>
+    <h2 id="titulo-resultado" tabindex="-1"></h2>
     <p id="resumo"></p>
+    <section id="bloco-placar">
+      <form id="salvar-nome" autocomplete="off">
+        <label for="nome" id="rotulo-nome"></label>
+        <input id="nome" type="text" maxlength="10" placeholder="Até 10 letras" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done">
+        <button class="principal">Salvar</button>
+      </form>
+      <h3 id="titulo-placar"></h3>
+      <table class="placar" id="placar-final"></table>
+    </section>
     <ul id="por-continente"></ul>
     <div class="acoes">
       <button type="button" class="principal" data-acao="de-novo">Jogar de novo</button>
       <button type="button" class="secundario" data-acao="explorar"></button>
       <button type="button" class="secundario" data-acao="sair">Menu</button>
+    </div>
+  </dialog>
+
+  <dialog id="recordes" aria-labelledby="titulo-recordes">
+    <h2 id="titulo-recordes">Recordes</h2>
+    <p>Os 5 melhores de cada modo, região e nível, neste aparelho.</p>
+    <div class="filtros">
+      <select id="recordes-modo" aria-label="Modo">
+        <option value="mapa">Mapa</option>
+        <option value="bandeiras">Bandeiras</option>
+        <option value="capitais">Capitais</option>
+      </select>
+      <select id="recordes-regiao" aria-label="Região"></select>
+      <select id="recordes-nivel" aria-label="Dificuldade"></select>
+    </div>
+    <table class="placar" id="placar-geral"></table>
+    <p id="recordes-vazio">Ainda não há resultados aqui. Termine uma partida com relógio e salve seu nome.</p>
+    <div class="acoes">
+      <button type="button" class="principal" data-acao="fechar-recordes">Fechar</button>
     </div>
   </dialog>
 
@@ -460,6 +511,7 @@ kbd { font: inherit; font-weight: 700; color: var(--papel); }
       <button type="button" data-assunto="capitais">Modo Capitais</button>
       <button type="button" data-assunto="regioes">Regiões e tempo</button>
       <button type="button" data-assunto="niveis">Dificuldade</button>
+      <button type="button" data-assunto="recordes">Recordes</button>
       <button type="button" data-assunto="treino">Treino</button>
       <button type="button" data-assunto="digitar">Como digitar os nomes</button>
       <button type="button" data-assunto="controles">Controles</button>
@@ -557,6 +609,20 @@ kbd { font: inherit; font-weight: 700; color: var(--papel); }
         <h4>Quais países estão em cada nível</h4>
         <div id="listas-niveis"></div>
       </section>
+      <section id="ajuda-recordes" hidden>
+        <h3>Recordes</h3>
+        <p>O jogo guarda os 5 melhores resultados de cada combinação de modo, região e nível. Para ver, aperte <b>Recordes</b> no menu.</p>
+        <h4>Como salvar</h4>
+        <p>Quando a partida termina com um resultado entre os 5 melhores, aparece um campo para o nome, de até 10 letras. Digite e aperte <b>Salvar</b>. Sem isso, o resultado não entra na lista.</p>
+        <h4>Quem fica na frente</h4>
+        <ul>
+          <li>Primeiro, quem acertou mais países, bandeiras ou capitais.</li>
+          <li>No empate, quem levou menos tempo. Os 10 segundos de cada dica entram na conta.</li>
+          <li>Se até o tempo for igual, quem fez primeiro.</li>
+        </ul>
+        <h4>Onde ficam guardados</h4>
+        <p>Só neste aparelho. Os nomes de quem joga em outro celular ou computador não aparecem aqui. O treino não entra nos recordes.</p>
+      </section>
       <section id="ajuda-treino" hidden>
         <h3>Treino</h3>
         <p>No menu, escolha Mapa, Bandeiras ou Capitais, depois a região e a dificuldade, e aperte <b>Treinar</b>.</p>
@@ -630,7 +696,7 @@ kbd { font: inherit; font-weight: 700; color: var(--papel); }
       </section>
       <section id="ajuda-sobre" hidden>
         <h3>Sobre o jogo</h3>
-        <p>Maps &amp; Flags, versão 1.5.0.</p>
+        <p>Maps &amp; Flags, versão 1.6.0.</p>
         <dl>
           <dt>Mapa</dt><dd>Natural Earth, domínio público, pelo pacote world-atlas (licença ISC). As fronteiras seguem a visão da ONU e são simplificadas para o jogo.</dd>
           <dt>Bandeiras</dt><dd>flag-icons, licença MIT. Todas aparecem na proporção 4 por 3, mesmo quando a oficial é outra.</dd>
@@ -1153,19 +1219,45 @@ globalThis.MUNDO={"largura":4000,"topo":-1008.4885492567423,"base":740.130718477
     return valida ? p : null;
   }
 
+  // ---------- Placar: os 5 melhores de cada modo, região e nível ----------
+  const VAGAS = 5;
+  const NOME_MAXIMO = 10;
+  const limparNome = (texto) => [...String(texto).replace(/\s+/g, ' ').trim()].slice(0, NOME_MAXIMO).join('').trim();
+  /** Mais acertos na frente; no empate, menos tempo; persistindo, quem fez primeiro. */
+  const comparar = (a, b) => b.acertos - a.acertos || a.tempo - b.tempo;
+
+  /** `duracao`: segundos da partida inteira, para aproveitar o recorde sem nome das versões antigas. */
+  function placar(chave, duracao) {
+    const lista = ler(`placar.${chave}`);
+    if (Array.isArray(lista)) return lista.filter((r) => r?.acertos > 0 && r.tempo >= 0).sort(comparar).slice(0, VAGAS);
+    const antigo = ler(`recorde.${chave}`);
+    return antigo?.acertos > 0 ? [{ nome: 'Sem nome', acertos: antigo.acertos, tempo: Math.max(0, duracao - Math.ceil(antigo.restante)) }] : [];
+  }
+  /** Posição (0 a 4) que o resultado teria, ou -1 se fica fora dos 5 melhores. */
+  function posicao(chave, duracao, resultado) {
+    if (!(resultado.acertos > 0)) return -1;
+    const lista = placar(chave, duracao);
+    const i = lista.findIndex((r) => comparar(resultado, r) < 0);
+    const p = i < 0 ? lista.length : i;
+    return p < VAGAS ? p : -1;
+  }
+  /** Grava o resultado e devolve a posição dele, ou -1. */
+  function pontuar(chave, duracao, { nome, acertos, tempo }) {
+    const limpo = limparNome(nome);
+    const p = posicao(chave, duracao, { acertos, tempo });
+    if (!limpo || p < 0) return -1;
+    const lista = placar(chave, duracao);
+    lista.splice(p, 0, { nome: limpo, acertos, tempo });
+    gravar(`placar.${chave}`, lista.slice(0, VAGAS));
+    return p;
+  }
+
   raiz.Armazenamento = {
+    VAGAS, NOME_MAXIMO, limparNome, placar, posicao, pontuar,
     chaveModo,
     partida,
     salvarPartida: (p) => gravar(`partida.${vaga(p)}`, p),
     apagarPartida: (p) => gravar(`partida.${vaga(p)}`, null),
-    recorde: (chave) => ler(`recorde.${chave}`),
-    /** Devolve true se o resultado virou o novo recorde. */
-    registrar(chave, acertos, restante) {
-      const r = ler(`recorde.${chave}`);
-      const melhor = acertos > 0 && (!r || acertos > r.acertos || (acertos === r.acertos && restante > r.restante));
-      if (melhor) gravar(`recorde.${chave}`, { acertos, restante });
-      return melhor;
-    },
     opcao: (nome, padrao) => ler(`opcao.${nome}`, padrao),
     definirOpcao: (nome, valor) => gravar(`opcao.${nome}`, valor),
   };
@@ -1949,7 +2041,7 @@ globalThis.MUNDO={"largura":4000,"topo":-1008.4885492567423,"base":740.130718477
     barra: $('#barra'), entrada: $('#entrada'), form: $('#resposta'), acertos: $('#acertos'), relogio: $('#relogio'),
     indice: $('#indice'), album: $('#album-lista'), albumVazio: $('#album-vazio'), bandeira: $('#bandeira'),
     dica: $('#dica'), botaoDica: $('#botao-dica'), botaoPular: $('#botao-pular'), etiqueta: $('#etiqueta'), aviso: $('#aviso'),
-    pausa: $('#pausa'), resultado: $('#resultado'), manual: $('#manual'), botaoPausa: $('#botao-pausa'), continuarTreino: $('#continuar-treino'),
+    pausa: $('#pausa'), resultado: $('#resultado'), recordes: $('#recordes'), manual: $('#manual'), botaoPausa: $('#botao-pausa'), continuarTreino: $('#continuar-treino'),
     palco: $('#palco'), regiao: $('#regiao'), nivel: $('#nivel'),
   };
   const mapa = new raiz.Mapa($('#mapa'));
@@ -2161,6 +2253,66 @@ globalThis.MUNDO={"largura":4000,"topo":-1008.4885492567423,"base":740.130718477
     focar(true);
   }
 
+  // ---------- Placar dos 5 melhores ----------
+  const NOMES_MODOS = { mapa: 'Mapa', bandeiras: 'Bandeiras', capitais: 'Capitais' };
+  const COISAS = { mapa: 'Países', bandeiras: 'Bandeiras', capitais: 'Capitais' };
+  let pendente = null; // resultado da partida que terminou, à espera do nome
+  const placarDe = ({ modo, continente, nivel }) => Armazenamento.placar(Armazenamento.chaveModo(modo, continente, nivel), minutos(continente, nivel) * 60);
+
+  /** Tabela dos 5 melhores; `atual` destaca o resultado que acabou de entrar. */
+  function pintarPlacar(tabela, onde, atual = -1) {
+    const lista = placarDe(onde);
+    const celulas = (tag, textos) => textos.map((t) => criar(tag, { textContent: t }));
+    tabela.replaceChildren(
+      criar('tr', {}, ...celulas('th', ['', 'Nome', COISAS[onde.modo], 'Tempo'])),
+      ...Array.from({ length: Armazenamento.VAGAS }, (_, i) => {
+        const r = lista[i];
+        return criar('tr', { className: i === atual ? 'atual' : r ? '' : 'vazio' }, ...celulas('td', r ? [`${i + 1}º`, r.nome, r.acertos, relogio(r.tempo)] : [`${i + 1}º`, '–', '–', '–']));
+      }),
+    );
+  }
+  function pedirNome() {
+    const { chave, duracao, onde } = pendente;
+    const lugarNoPlacar = Armazenamento.posicao(chave, duracao, pendente);
+    const entra = lugarNoPlacar >= 0;
+    $('#salvar-nome').hidden = !entra;
+    if (entra) {
+      $('#rotulo-nome').textContent = `${lugarNoPlacar + 1}º lugar! Digite seu nome para salvar:`;
+      $('#nome').value = Armazenamento.opcao('nome', '');
+    }
+    $('#titulo-placar').textContent = `5 melhores: ${NOMES_MODOS[onde.modo]}, ${lugar(onde)}`;
+    pintarPlacar($('#placar-final'), onde);
+  }
+  $('#salvar-nome').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!pendente) return;
+    const nome = Armazenamento.limparNome($('#nome').value);
+    if (!nome) { $('#nome').value = ''; $('#nome').focus(); return; }
+    const p = Armazenamento.pontuar(pendente.chave, pendente.duracao, { ...pendente, nome });
+    Armazenamento.definirOpcao('nome', nome);
+    $('#nome').blur(); // fecha o teclado do celular
+    $('#salvar-nome').hidden = true;
+    pintarPlacar($('#placar-final'), pendente.onde, p);
+    pendente = null;
+    Som.dica();
+    $('#titulo-resultado').focus();
+  });
+
+  /** Tela de recordes: abre no que está escolhido no menu. */
+  function abrirRecordes() {
+    $('#recordes-regiao').value = el.regiao.value;
+    montarNiveis($('#recordes-nivel'), el.regiao.value, el.nivel.value);
+    $('#recordes-modo').value = Armazenamento.opcao('recordes', 'mapa');
+    if (!$('#recordes-modo').value) $('#recordes-modo').value = 'mapa';
+    pintarRecordes();
+    el.recordes.showModal();
+  }
+  function pintarRecordes() {
+    const onde = { modo: $('#recordes-modo').value, continente: $('#recordes-regiao').value || null, nivel: $('#recordes-nivel').value || null };
+    pintarPlacar($('#placar-geral'), onde);
+    $('#recordes-vazio').hidden = placarDe(onde).length > 0;
+  }
+
   function encerrar() {
     if (estado !== 'jogando' && estado !== 'pausado') return;
     clearTimeout(esperaAmbigua);
@@ -2170,7 +2322,13 @@ globalThis.MUNDO={"largura":4000,"topo":-1008.4885492567423,"base":740.130718477
     const total = emJogo.size;
     const completo = achados.size === total;
     Armazenamento.apagarPartida(partida);
-    const recorde = !treino && Armazenamento.registrar(Armazenamento.chaveModo(modo, continente, nivel), achados.size, restante);
+    const duracao = minutos(continente, nivel) * 60;
+    pendente = treino ? null : {
+      chave: Armazenamento.chaveModo(modo, continente, nivel), duracao, onde: { modo, continente, nivel },
+      acertos: achados.size, tempo: Math.max(0, duracao - Math.ceil(restante)),
+    };
+    const recorde = pendente && Armazenamento.posicao(pendente.chave, duracao, pendente) === 0;
+    Armazenamento.definirOpcao('recordes', modo);
     fecharJanelas();
     el.entrada.value = '';
     el.entrada.disabled = true;
@@ -2194,7 +2352,7 @@ globalThis.MUNDO={"largura":4000,"topo":-1008.4885492567423,"base":740.130718477
     const partes = [treino ? (completo ? `Você acertou ${todos}.` : `Treino: ${lugar(partida)}.`)
       : completo ? `Você acertou ${todos}, e ainda sobraram ${relogio(restante)}.` : restante > 0 ? `Você encerrou com ${relogio(restante)} no relógio.` : 'O tempo acabou.'];
     if (partida.dicas) partes.push(partida.dicas === 1 ? 'Usou 1 dica.' : `Usou ${partida.dicas} dicas.`);
-    if (recorde) partes.push(continente || nivel ? `É o seu novo recorde em: ${lugar(partida)}.` : 'É o seu novo recorde.');
+    if (recorde) partes.push('É o novo recorde!');
     $('#resumo').textContent = partes.join(' ');
     $('#por-continente').replaceChildren(...CONTINENTES.filter((c) => contar(c.id)[1]).map((c) => {
       const [n, total] = contar(c.id);
@@ -2205,8 +2363,13 @@ globalThis.MUNDO={"largura":4000,"topo":-1008.4885492567423,"base":740.130718477
       return li;
     }));
     el.resultado.querySelector('[data-acao=explorar]').textContent = completo ? 'Admirar' : 'Ver os que faltaram';
+    $('#bloco-placar').hidden = treino;
+    if (pendente) pedirNome();
     Som.fim(completo);
     el.resultado.showModal();
+    // O foco vai para o título: quem ainda digitava um país não preenche o nome sem querer
+    $('#titulo-resultado').focus();
+    el.resultado.scrollTop = 0;
   }
 
   function irAoMenu() {
@@ -2228,7 +2391,7 @@ globalThis.MUNDO={"largura":4000,"topo":-1008.4885492567423,"base":740.130718477
   }
 
   function fecharJanelas() {
-    for (const d of [el.manual, el.pausa, el.resultado]) if (d.open) d.close();
+    for (const d of [el.manual, el.pausa, el.resultado, el.recordes]) if (d.open) d.close();
     el.etiqueta.hidden = true;
   }
 
@@ -2457,10 +2620,10 @@ globalThis.MUNDO={"largura":4000,"topo":-1008.4885492567423,"base":740.130718477
         segue.addEventListener('click', () => abrirPartida(salva));
         acoes.prepend(segue);
       }
-      const r = Armazenamento.recorde(chave);
+      const [r] = placarDe({ modo, continente, nivel });
       const linha = [];
       if (salva) linha.push(`Salva: ${salva.achados.length} de ${total}, restam ${relogio(salva.restante)}.`);
-      if (r) linha.push(r.acertos === total ? `Recorde: todos, sobrando ${relogio(r.restante)}.` : `Recorde: ${r.acertos}.`);
+      if (r) linha.push(`Recorde: ${r.nome}, ${r.acertos === total ? 'todos' : r.acertos} em ${relogio(r.tempo)}.`);
       secao.querySelector('.recorde').textContent = linha.join(' ');
     }
     const salva = Armazenamento.partida('treino');
@@ -2515,6 +2678,12 @@ globalThis.MUNDO={"largura":4000,"topo":-1008.4885492567423,"base":740.130718477
       montarMenu();
     });
   }
+
+  // Tela de recordes
+  $('#recordes-regiao').append(...[...el.regiao.options].map((o) => o.cloneNode(true)));
+  $('#recordes-regiao').addEventListener('change', () => { montarNiveis($('#recordes-nivel'), $('#recordes-regiao').value); pintarRecordes(); });
+  $('#recordes-nivel').addEventListener('change', pintarRecordes);
+  $('#recordes-modo').addEventListener('change', () => { Armazenamento.definirOpcao('recordes', $('#recordes-modo').value); pintarRecordes(); });
 
   // Tabela e listas da ajuda saem dos mesmos dados do jogo
   {
@@ -2577,6 +2746,8 @@ globalThis.MUNDO={"largura":4000,"topo":-1008.4885492567423,"base":740.130718477
   const ACOES = {
     ajuda: abrirAjuda,
     'fechar-ajuda': () => el.manual.close(),
+    recordes: abrirRecordes,
+    'fechar-recordes': () => el.recordes.close(),
     pausar: () => (estado === 'fim' ? el.resultado.showModal() : pausar()),
     continuar, encerrar, sair: irAoMenu,
     'de-novo': () => novaPartida(partida),
@@ -2657,6 +2828,8 @@ globalThis.MUNDO={"largura":4000,"topo":-1008.4885492567423,"base":740.130718477
       estilo.setProperty('--altura', `${vv.height}px`);
       estilo.setProperty('--topo', `${vv.offsetTop}px`);
       document.body.classList.toggle('teclado', document.activeElement === el.entrada && document.documentElement.clientHeight - vv.height > 120);
+      document.body.classList.toggle('nomeando', document.activeElement === $('#nome') && document.documentElement.clientHeight - vv.height > 120);
+      if (document.body.classList.contains('nomeando')) $('#salvar-nome').scrollIntoView({ block: 'nearest' });
       ajustarMargem(true);
     };
     vv?.addEventListener('resize', acomodar);

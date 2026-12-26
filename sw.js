@@ -1,5 +1,5 @@
 // Guarda o jogo no aparelho para abrir sem internet. Gerado por tools/gerar-site.mjs.
-const CACHE = 'maps-flags-0e7c52b7ad8c';
+const CACHE = 'maps-flags-8861c041b477';
 const ARQUIVOS = ['./', 'manifest.webmanifest', 'icone-180.png', 'icone-512.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE)
